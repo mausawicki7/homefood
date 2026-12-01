@@ -530,6 +530,17 @@ add_filter( 'woocommerce_catalog_orderby', function () {
 } );
 
 /**
+ * El bloque de ordenar trae navegación "sin recarga" (Interactivity API) que cambia la URL
+ * pero no vuelve a pintar la grilla de este tema. Se le sacan esas directivas y el select
+ * envía el formulario normal (GET): recarga la página con ?orderby= y conserva los filtros
+ * (categoría, búsqueda) que WooCommerce ya pone como campos ocultos.
+ */
+add_filter( 'render_block_woocommerce/catalog-sorting', function ( $block_content ) {
+	$block_content = preg_replace( '/\s+data-wp-(?:interactive|on--submit|on--change)="[^"]*"/', '', $block_content );
+	return str_replace( '<select ', '<select onchange="this.form.submit()" ', $block_content );
+} );
+
+/**
  * Los templates HTML de FSE (templates/*.html, parts/*.html) no ejecutan PHP, así que
  * cualquier href="/algo" quedaría hardcodeado a la raíz del dominio — rompe en el staging
  * (instalado en /homefood/) y en cualquier futuro subdirectorio. Se reescriben acá, en el
