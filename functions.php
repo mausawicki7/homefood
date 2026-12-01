@@ -531,13 +531,13 @@ add_filter( 'woocommerce_catalog_orderby', function () {
 
 /**
  * El bloque de ordenar trae navegación "sin recarga" (Interactivity API) que cambia la URL
- * pero no vuelve a pintar la grilla de este tema. Se le sacan esas directivas y el select
- * envía el formulario normal (GET): recarga la página con ?orderby= y conserva los filtros
- * (categoría, búsqueda) que WooCommerce ya pone como campos ocultos.
+ * pero no vuelve a pintar la grilla de este tema. Sin esas directivas, el script clásico de
+ * WooCommerce (woocommerce.js: change en .woocommerce-ordering select.orderby) envía el
+ * formulario GET normal: recarga la página con ?orderby= y conserva los filtros (categoría,
+ * búsqueda) que WooCommerce ya pone como campos ocultos. Probado en producción (1.3.18).
  */
 add_filter( 'render_block_woocommerce/catalog-sorting', function ( $block_content ) {
-	$block_content = preg_replace( '/\s+data-wp-(?:interactive|on--submit|on--change)="[^"]*"/', '', $block_content );
-	return str_replace( '<select ', '<select onchange="this.form.submit()" ', $block_content );
+	return preg_replace( '/\s+data-wp-(?:interactive|on--submit|on--change)="[^"]*"/', '', $block_content );
 } );
 
 /**
