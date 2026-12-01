@@ -514,6 +514,22 @@ add_filter( 'render_block', function ( $block_content ) {
 }, 10, 1 );
 
 /**
+ * Opciones del selector "Ordenar por" del catálogo (bloque woocommerce/catalog-sorting en
+ * templates/archive-product.html). WooCommerce ya sabe ordenar por price, price-desc y title
+ * (WC_Query::get_catalog_ordering_args); acá solo se eligen cuáles mostrar y con qué texto.
+ * La primera es el orden por defecto de la tienda (Ajustes → Productos), sea cual sea.
+ */
+add_filter( 'woocommerce_catalog_orderby', function () {
+	$default = get_option( 'woocommerce_default_catalog_orderby', 'menu_order' );
+
+	return [ $default => 'Recomendados' ] + [
+		'price'      => 'Precio: menor a mayor',
+		'price-desc' => 'Precio: mayor a menor',
+		'title'      => 'Nombre: A a la Z',
+	];
+} );
+
+/**
  * Los templates HTML de FSE (templates/*.html, parts/*.html) no ejecutan PHP, así que
  * cualquier href="/algo" quedaría hardcodeado a la raíz del dominio — rompe en el staging
  * (instalado en /homefood/) y en cualquier futuro subdirectorio. Se reescriben acá, en el
